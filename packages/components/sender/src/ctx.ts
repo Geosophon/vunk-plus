@@ -1,7 +1,7 @@
 import type { AnyFunc } from '@vunk/shared'
 import type { UploadFile } from '@vunk-plus/ant'
 import type { PropType } from 'vue'
-import type { Module } from './types'
+import type { AttachmentsButtonPlacement, Module } from './types'
 
 export const props = {
 
@@ -74,6 +74,14 @@ export const props = {
   createAttachmentsButton: {
     type: Function as PropType<AnyFunc>,
     default: undefined,
+  },
+
+  /**
+   * @description 附件按钮渲染位置: prefix 输入框内(默认); footer 交给 #footer 槽摆放; none 由宿主完全自建
+   */
+  attachmentsButtonPlacement: {
+    type: String as PropType<AttachmentsButtonPlacement>,
+    default: 'prefix' as AttachmentsButtonPlacement,
   },
 
   /**
