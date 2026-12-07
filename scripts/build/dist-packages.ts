@@ -1,21 +1,19 @@
-import { series } from 'gulp'
-import { gulpTask } from '@vunk/shared/function'
 import fsp from 'fs/promises'
 import fs from 'fs'
-import {
-  distDir,
-  pkgsComponentsDir,
-  pkgsSharedDir,
-  pkgsComposablesDir,
-  pkgsIconsDir,
-  pkgsElementDir,
-  pkgsAntDir,
-  pkgsAntxDir,
-  pkgsVueVirtualScrollerDir,
-  pkgsEntryDir,
-} from '@lib-env/path'
 import path from 'path'
 import { sync } from 'fast-glob'
+import {
+  distDir,
+  pkgsAntDir,
+  pkgsAntxDir,
+  pkgsComponentsDir,
+  pkgsComposablesDir,
+  pkgsElementDir,
+  pkgsEntryDir,
+  pkgsIconsDir,
+  pkgsSharedDir,
+  pkgsVueVirtualScrollerDir,
+} from '@lib-env/path'
 import { fixPath } from '@lib-env/build-utils'
 
 const packages = [
@@ -30,48 +28,52 @@ const packages = [
   { name: 'entry', dir: pkgsEntryDir, isEntry: true },
 ]
 
-export default series(
-  gulpTask('dist-packages:move', async () => {
-    for (const pkg of packages) {
-      const pkgDist = path.resolve(pkg.dir, 'dist')
+/** 把各包 dist 汇总到仓库根的 dist，并改写产物里的源码别名 */
+export async function distPackages(): Promise<void> {
+  await movePackages()
+  await fixAlias()
+}
 
-      if (!fs.existsSync(pkgDist)) {
-        console.warn(`[dist-packages:move] Skipping ${pkg.name}, dist directory not found: ${pkgDist}`)
-        continue
-      }
+async function movePackages(): Promise<void> {
+  for (const pkg of packages) {
+    const pkgDist = path.resolve(pkg.dir, 'dist')
 
-      if (pkg.isEntry) {
-        const entryFiles = sync('index.{esm.js,d.ts}', {
-          cwd: pkgDist,
-          absolute: true,
-        })
-        for (const file of entryFiles) {
-          const dest = path.resolve(distDir, path.basename(file))
-          await fsp.mkdir(path.dirname(dest), { recursive: true })
-          await fsp.rename(file, dest)
-        }
-      }
-      else {
-        const targetDir = path.resolve(distDir, pkg.name)
-        await fsp.mkdir(distDir, { recursive: true })
-        await fsp.rename(pkgDist, targetDir)
+    if (!fs.existsSync(pkgDist)) {
+      console.warn(`[dist-packages:move] Skipping ${pkg.name}, dist directory not found: ${pkgDist}`)
+      continue
+    }
+
+    if (pkg.isEntry) {
+      const entryFiles = sync('index.{esm.js,d.ts}', {
+        cwd: pkgDist,
+        absolute: true,
+      })
+      for (const file of entryFiles) {
+        const dest = path.resolve(distDir, path.basename(file))
+        await fsp.mkdir(path.dirname(dest), { recursive: true })
+        await fsp.rename(file, dest)
       }
     }
-  }),
-
-  gulpTask('dist-packages:fix-alias', async () => {
-    const files = sync('**/*.{mjs,cjs,js,d.ts}', {
-      cwd: distDir,
-      onlyFiles: true,
-      absolute: true,
-    })
-
-    for (const file of files) {
-      const content = await fsp.readFile(file, 'utf-8')
-      const newContent = fixPath(content)
-      if (newContent !== content) {
-        await fsp.writeFile(file, newContent, 'utf-8')
-      }
+    else {
+      const targetDir = path.resolve(distDir, pkg.name)
+      await fsp.mkdir(distDir, { recursive: true })
+      await fsp.rename(pkgDist, targetDir)
     }
-  }),
-)
+  }
+}
+
+async function fixAlias(): Promise<void> {
+  const files = sync('**/*.{mjs,cjs,js,d.ts}', {
+    cwd: distDir,
+    onlyFiles: true,
+    absolute: true,
+  })
+
+  for (const file of files) {
+    const content = await fsp.readFile(file, 'utf-8')
+    const newContent = fixPath(content)
+    if (newContent !== content) {
+      await fsp.writeFile(file, newContent, 'utf-8')
+    }
+  }
+}

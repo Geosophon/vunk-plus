@@ -1,22 +1,23 @@
 import { workRoot } from '@lib-env/path'
-import { gulpTask } from '@vunk/shared/function'
 import { run } from '@vunk/shared/node/process'
+import { clearDist } from './clear-dist'
+import { distPackages } from './dist-packages'
+import { mergeCssToDist } from './merge-css-to-dist'
 
-import { series } from 'gulp'
-import clearDist from './clear-dist'
-import mergeCssToDist from './merge-css-to-dist'
-import distPackages from './dist-packages'
+/** 库构建总入口：清 dist → 并行构建各包 → 汇总产物 → 合并入口样式 */
+async function main(): Promise<void> {
+  await clearDist()
 
-export default series(
-
-  clearDist,
-
-  // 并行打包 packages 下的内容
-  gulpTask('buildPackages', async () => run(
+  await run(
     'pnpm run --filter "./packages/**/*" --parallel build',
     workRoot,
-  )),
+  )
 
-  distPackages,
-  mergeCssToDist,
-)
+  await distPackages()
+  await mergeCssToDist()
+}
+
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
