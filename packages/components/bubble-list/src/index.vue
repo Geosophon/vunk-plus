@@ -1,9 +1,8 @@
 <script lang="ts" setup>
-import type { VNode } from 'vue'
 import { VkBubbleRenderer, VkBubbleRenderTemplates, VkBubbleTemplates } from '@vunk-plus/components/bubble-templates'
-import { VkSpreadTo } from '@vunk/core/components/spread-to'
 import { ElAutoResizer } from 'element-plus'
-import { BubbleList } from 'vue-element-plus-x'
+import { ref, watch } from 'vue'
+import BubbleList from './core/index.vue'
 import {
   props as dProps,
 } from './ctx'
@@ -12,10 +11,22 @@ defineOptions({
   name: 'VkBubbleList',
   inheritAttrs: false,
 })
-defineProps(dProps)
-function getContentWraper (e: VNode) {
-  return e.el
-}
+const p = defineProps(dProps)
+
+const bubbleListRef = ref<InstanceType<typeof BubbleList>>()
+
+// backward compat: still call elRef if parent passed it
+watch(() => p.elRef, (fn) => {
+  if (fn) fn(bubbleListRef.value)
+}, { immediate: true })
+
+defineExpose({
+  scrollToTop: () => bubbleListRef.value?.scrollToTop(),
+  scrollToBottom: () => bubbleListRef.value?.scrollToBottom(),
+  scrollToBubble: (index: number) => bubbleListRef.value?.scrollToBubble(index),
+  getItemOffset: (index: number) => bubbleListRef.value?.getItemOffset(index),
+  getVisibleRange: () => bubbleListRef.value?.getVisibleRange(),
+})
 </script>
 
 <template>
@@ -29,9 +40,13 @@ function getContentWraper (e: VNode) {
     <ElAutoResizer>
       <template #default="{ height }">
         <BubbleList
-          :ref="elRef"
+          ref="bubbleListRef"
           :btn-icon-size="18"
           :max-height="`${height}px`"
+          :scrollbar-append-to="scrollbarAppendTo"
+          :virtual="virtual"
+          :key-field="keyField"
+          :auto-scroll-threshold="autoScrollThreshold"
           :style="{
             '--el-bubble-list-max-height': `${height}px`,
           }"
@@ -53,13 +68,6 @@ function getContentWraper (e: VNode) {
 
           <template #content="{ item }">
             <VkBubbleRenderer :source="[item]"></VkBubbleRenderer>
-            <VkSpreadTo
-              :target="getContentWraper"
-              type="class"
-              :data="{
-                [`is-${item.role}`]: true,
-              }"
-            ></VkSpreadTo>
           </template>
         </BubbleList>
       </template>

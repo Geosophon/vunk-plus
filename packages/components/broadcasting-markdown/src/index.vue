@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Paragraph } from './types'
+import { AsyncQueue } from '@sapphire/async-queue'
 import { VkTypingMarkdown } from '@vunk-plus/components/typing-markdown'
 import { setData } from '@vunk/core'
 import { useDataComputed } from '@vunk/core/composables'
@@ -10,13 +11,14 @@ import { Broadcast, ParagraphStatus } from './const'
 import { emits, props } from './ctx'
 import HowlerSpeechView from './howler-speech.vue'
 import ParagraphView from './paragraph.vue'
+import { resolveSeparatorParagraphActions, resolveTailParagraphAction } from './utils'
 
 export default defineComponent({
   name: 'VkBroadcastingMarkdown',
   components: {
     ParagraphView,
-    VkTypingMarkdown,
     HowlerSpeechView,
+    VkTypingMarkdown,
   },
   props,
   emits,
@@ -26,9 +28,10 @@ export default defineComponent({
       default: [] as Paragraph[],
     }, props, emit)
 
+    const queue = new AsyncQueue()
     const addParagraph = (paragraph: Paragraph) => {
-      const k = theData.value.length
-      if (k === 0) {
+      const k = theData.value.length // 新增段落的索引
+      if (k === 0) { // 第一个段落
         paragraph.broadcast = props.status
       }
       handleSetData({
@@ -37,31 +40,33 @@ export default defineComponent({
       })
     }
 
-    const processingParagraph = (paragraph: Paragraph) => {
+    const processingParagraph = async (paragraph: Paragraph) => {
       if (!props.textToSpeech) {
         return
       }
-      if (props.separators.includes(paragraph.value)) {
+      const value = props.render(paragraph.value)
+      if (props.separators.includes(value)) {
         return
       }
 
-      const value = props.render(paragraph.value)
       if (!value) {
         return
       }
 
-      return props.textToSpeech(`${value}`)
-        .then(async (res) => {
-          if (res instanceof Blob) {
-            paragraph.blob = res
-            paragraph.url = await blobToDataURL(res)
-          }
-          if (typeof res === 'string') {
-            paragraph.url = res
-          }
-        })
+      const resPromise = props.textToSpeech(value)
+      await queue.wait()
+      return resPromise.then(async (res) => {
+        if (res instanceof Blob) {
+          paragraph.blob = res
+          paragraph.url = await blobToDataURL(res)
+        }
+        if (typeof res === 'string') {
+          paragraph.url = res
+        }
+      })
         .then(async () => {
           await props.processing?.(paragraph)
+          queue.shift()
         })
     }
 
@@ -71,10 +76,10 @@ export default defineComponent({
     const isFinished = computed(() => {
       return currentIndex.value >= props.source.length
     })
-    const currentText = computed(() => {
-      return props.source.substring(0, currentIndex.value)
-    })
     const fulfilledTextValue = computed(() => {
+      if (props.disabled) {
+        return props.source
+      }
       return theData.value
         .filter(
           item => item.status === ParagraphStatus.fulfilled
@@ -91,60 +96,35 @@ export default defineComponent({
 
     // 如果未完成触发 写入
     watch(isFinished, (val) => {
+      if (props.disabled) {
+        return
+      }
       !val && write()
     }, { immediate: true })
 
     function write () { // 写入
       const lastParagraph = theData.value.at(-1)
 
-      // 遇到标点符号 添加段落
-      for (const separator of sortedSeparators.value) {
-        const separatorLen = separator.length
-        // 需要比对的文字
-        const compareText = currentText.value.slice(
-          currentIndex.value - separatorLen,
-          currentIndex.value,
-        )
+      const separatorActions = resolveSeparatorParagraphActions({
+        source: props.source,
+        currentIndex: currentIndex.value,
+        sortedSeparators: sortedSeparators.value,
+        paragraphMinlength: props.paragraphMinlength,
+        lastParagraph,
+      })
 
-        // 如果匹配到了
-        if (compareText === separator) {
-          const start = lastParagraph?.end ?? 0
-          const end = currentIndex.value
-
-          const value = props.source.slice(
-            start,
-            end,
-          )
-          if (
-            lastParagraph && separator.length >= value.length
-          ) { // 比如 separators 设置了 /n/n 和 /n, 在 /n/n 命中的时候, 直接加入 上个段落的 end
-            if (
-              lastParagraph.status === ParagraphStatus.initial
-            ) {
-              lastParagraph.end = end
-              lastParagraph.value = props.source.slice(
-                lastParagraph.start,
-                end,
-              )
-              lastParagraph.separator = separator
-            }
-            else {
-              // 上一段落已经在处理中, 无需合并 separator
-            }
-          }
-          else if (value.length > props.paragraphMinlength) {
-            const paragraph = {
-              start,
-              separator,
-              end,
-              status: ParagraphStatus.initial,
-              value,
-              broadcast: Broadcast.play,
-            }
-            addParagraph(paragraph as Paragraph)
-          }
+      separatorActions.mergeActions.forEach((action) => {
+        if (!lastParagraph) {
+          return
         }
-      }
+        lastParagraph.end = action.end
+        lastParagraph.value = action.value
+        lastParagraph.separator = action.separator
+      })
+
+      separatorActions.appendActions.forEach((action) => {
+        addParagraph(action as Paragraph)
+      })
 
       if (currentIndex.value < props.source.length) {
         currentIndex.value++
@@ -158,37 +138,28 @@ export default defineComponent({
         }
 
         // 游标完成阅读, 对最后一个段落进行处理
-        if (lastParagraph?.end === currentIndex.value) {
+        const latestParagraph = theData.value.at(-1)
+        const tailAction = resolveTailParagraphAction({
+          source: props.source,
+          currentIndex: currentIndex.value,
+          lastParagraph: latestParagraph,
+        })
+
+        if (tailAction.type === 'none') {
           return
         }
 
-        // 有未完成的段落
-        const start = lastParagraph?.end ?? 0
-        const end = currentIndex.value
-        const value = props.source.slice(start, end)
-        if (
-          lastParagraph
-          && lastParagraph.status === ParagraphStatus.initial
-          && lastParagraph.separator === ''
-        ) {
-          lastParagraph.end = end
-          lastParagraph.value = props.source.slice(
-            lastParagraph.start,
-            end,
-          )
-          lastParagraph.separator = ''
-        }
-        else {
-          const paragraph = {
-            start,
-            separator: '',
-            end,
-            status: ParagraphStatus.initial,
-            value,
-            broadcast: Broadcast.play,
+        if (tailAction.type === 'merge') {
+          if (!latestParagraph) {
+            return
           }
-          addParagraph(paragraph as Paragraph)
+          latestParagraph.end = tailAction.data.end
+          latestParagraph.value = tailAction.data.value
+          latestParagraph.separator = tailAction.data.separator
+          return
         }
+
+        addParagraph(tailAction.data as Paragraph)
       }
     }
 
@@ -208,16 +179,18 @@ export default defineComponent({
     })
 
     watch(() => props.status, () => {
+      if (props.status === TickerStatus.stop) {
+        theData.value.forEach((item) => {
+          if (item.broadcast !== TickerStatus.stopped) {
+            item.broadcast = Broadcast.stop
+          }
+        })
+      }
       if (!currentPragraph.value) {
         return
       }
       if (currentPragraph.value.broadcast !== props.status) {
         currentPragraph.value.broadcast = props.status
-      }
-      if (props.status === TickerStatus.stop) {
-        theData.value.forEach((item) => {
-          item.broadcast = Broadcast.stop
-        })
       }
     }, { immediate: true })
 
@@ -250,7 +223,6 @@ export default defineComponent({
   <slot :paragraphs="theData">
     <VkTypingMarkdown
       :source="fulfilledTextValue"
-      :pause="status === TickerStatus.stopped"
     ></VkTypingMarkdown>
   </slot>
 
@@ -272,7 +244,6 @@ export default defineComponent({
           :source="item.url"
           @update:status="(e) => {
             handleParagraphStatus(item, e);
-
             e === TickerStatus.stopped && deferred.resolve(true);
             index === theData.length - 1 && e === TickerStatus.stopped && $emit('complete')
           }"

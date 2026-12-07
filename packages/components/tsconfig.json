@@ -1,0 +1,37 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
+    "rootDir": "./",
+    "types": [
+      "unplugin-vue-macros/macros-global"
+    ],
+    "allowImportingTsExtensions": true,
+    "strictFunctionTypes": false,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "dist",
+    "verbatimModuleSyntax": false,
+    "skipLibCheck": true,
+    "paths": {
+      "@file-viewer/core": ["./node_modules/@file-viewer/core/dist/index.d.ts"],
+      "@file-viewer/vue3": ["./node_modules/@file-viewer/vue3/dist/src/package/index.d.ts"]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "./**/*.vue",
+    "env.d.ts"
+  ],
+  "exclude": [
+    "dist",
+    "vite.config.ts"
+  ]
+}

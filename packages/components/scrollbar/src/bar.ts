@@ -1,4 +1,4 @@
-import type { __ExtractPublicPropTypes, ExtractPropTypes } from 'vue'
+import type { ExtractPropTypes } from 'vue'
 
 import type Bar from './bar.vue'
 
@@ -11,8 +11,11 @@ export const barProps = {
     type: Number,
     required: true as const,
   },
+  hideAfter: {
+    type: Number,
+    default: 0,
+  },
 }
 export type BarProps = ExtractPropTypes<typeof barProps>
-export type BarPropsPublic = __ExtractPublicPropTypes<typeof barProps>
 
 export type BarInstance = InstanceType<typeof Bar> & unknown

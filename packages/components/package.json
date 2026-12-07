@@ -5,17 +5,25 @@
   "license": "ISC",
   "keywords": [],
   "scripts": {
-    "build": "gulp -f gulpfile.ts"
+    "build": "run-p build:es build:types",
+    "build:es": "vite build",
+    "build:types": "vue-tsc"
   },
   "dependencies": {
-    "ant-design-vue": "^4.2.6",
-    "ant-design-x-vue": "1.3.2",
+    "@ant-design/icons-vue": "^7.0.1",
+    "@file-viewer/core": "^3.1.1",
+    "@file-viewer/vue3": "^3.1.1",
+    "@vue/shared": "^3.5.38",
+    "@vunk-plus/ant": "workspace:*",
+    "@vunk-plus/antx": "workspace:*",
+    "@vunk-plus/vue-virtual-scroller": "workspace:*",
+    "consola": "^3.4.2",
     "howler": "^2.2.4",
     "markdown-it-async": "^2.2.0",
-    "vue-element-plus-x": "^1.3.7"
+    "mitt": "^3.0.1",
+    "vue-types": "^7.0.0"
   },
   "devDependencies": {
-    "@types/howler": "^2.2.12",
-    "vue-router": "^4.4.5"
+    "@types/howler": "^2.2.12"
   }
 }

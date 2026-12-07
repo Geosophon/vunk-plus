@@ -29,6 +29,19 @@
       {
         "link": "/scrollbar",
         "text": "Scrollbar"
+      },
+      {
+        "link": "/drawer",
+        "text": "Drawer"
+      }
+    ]
+  },
+  "file": {
+    "text": "File",
+    "children": [
+      {
+        "link": "/file-viewer",
+        "text": "FileViewer"
       }
     ]
   },
@@ -96,17 +109,25 @@
         "text": "AgentChatProvider"
       },
       {
+        "link": "/thinking",
+        "text": "Thinking"
+      },
+      {
         "link": "/metahuman-broadcasting",
         "text": "MetahumanBroadcasting"
       }
     ]
   },
-  "pixi": {
-    "text": "Pixi",
+  "player": {
+    "text": "Player",
     "children": [
       {
         "link": "/pixi-frame",
         "text": "PixiFrame"
+      },
+      {
+        "link": "/xgplayer",
+        "text": "Xgplayer"
       }
     ]
   }

@@ -8,6 +8,44 @@
 bubble-list/basic
 :::
 
+## Virtual 虚拟列表
+
+当消息量较大（数百条以上）时，可以开启 `virtual` 属性启用虚拟列表。
+
+虚拟列表仅渲染可视区域内的 DOM 节点（含一定缓冲区），动态测量每个气泡的实际高度，
+通过二分查找快速定位可见范围，大幅降低 DOM 节点数量和重排开销。
+
+:::demo
+bubble-list/virtual
+:::
+
+## Outline 大纲导航
+
+模拟聊天大纲导航的交互，点击大纲项通过 `scrollToBubble` 跳转到对应消息。
+
+### scrollToBubble(index): Promise\<void\>
+
+返回 Promise，调用方可 `await` 确保滚动完成后再执行后续逻辑（如解除 loading 状态、重新触发
+IntersectionObserver 等），无需自己加 setTimeout 防抖。
+
+### getItemOffset(index): number | undefined
+
+获取指定 index 在内容空间中的像素偏移量。可用于自定义滚动位置计算。
+
+### getVisibleRange(): { start: number, end: number } | undefined
+
+获取当前可见区域的 item 索引区间。常用于大纲高亮当前项。
+
+### 回收 item 的 DOM 标记
+
+虚拟列表回收的 item 仍保留在 DOM 中（`translateY(-999999px)`）。组件已添加
+`data-visible="false"` 属性标记回收项，DOM 查询时使用 `[data-visible="true"]`
+即可过滤掉回收项。
+
+:::demo
+bubble-list/outline
+:::
+
 ## TemplateType 扩展
 
 templateType 定义了气泡内容的渲染方式。
@@ -32,10 +70,6 @@ TIP 你可以自行添加 `Typewriter` 模板来兼容旧版
 `VkBubbleRenderTemplate` 替换 `VkRendererTemplate` 用于定义模板
 
 `VkBubbleData` 替换 `VkRendererData` 用于收集客户端组件数据
-
-:::source
-components\bubble-templates\src\legacy
-:::
 
 ## Role 的用途
 

@@ -4,4 +4,10 @@ packages:
   - docs
   - app
   - app-ssr
-  
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  es5-ext: true
+  esbuild: true
+  protobufjs: true
+  vue-demi: true
