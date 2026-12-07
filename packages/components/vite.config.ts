@@ -10,6 +10,9 @@ export default defineConfig(() => {
   return {
     build: {
       outDir: 'dist',
+      // lib 模式默认把全部样式合成一个 components.css；
+      // 保持旧产物契约：每个入口各自产出 <entry>/index.css
+      cssCodeSplit: true,
       lib: {
         entry: buildLibEntry.reduce((entryObj, entry) => {
           const entryName = entry.includes('/')
@@ -58,6 +61,14 @@ export default defineConfig(() => {
         ],
         output: {
           exports: 'named',
+          // 每个入口的样式落到 <entry>/index.css（旧 rollup 产物契约）
+          assetFileNames: (assetInfo) => {
+            const sourceName = assetInfo.names?.[0] ?? assetInfo.name ?? ''
+            if (sourceName.endsWith('.css')) {
+              return `${sourceName.replace(/\.css$/, '')}/index.css`
+            }
+            return 'assets/[name]-[hash][extname]'
+          },
         },
       },
     },
