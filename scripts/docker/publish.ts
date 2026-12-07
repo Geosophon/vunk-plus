@@ -1,7 +1,5 @@
 import { workRoot } from '@lib-env/path'
-import { gulpTask } from '@vunk/shared/function'
 import { run } from '@vunk/shared/node/process'
-import { series } from 'gulp'
 import mri from 'mri'
 
 interface MriData {
@@ -13,15 +11,16 @@ const mriData = mri<MriData>(argv)
 if (!mriData.v) {
   mriData.v = 'latest'
 }
-export default series([
-  gulpTask('docker build', async () => {
-    await run(`docker build -t zz-platform-config:${mriData.v} .`, workRoot)
-  }),
-  gulpTask('docker tag', async () => {
-    await run(`docker tag zz-platform-config:${mriData.v} t1.zjsophon.com:58088/snapshot/zz-platform-config:${mriData.v}`, workRoot)
-  }),
-  gulpTask('docker push', async () => {
-    await run(`docker push t1.zjsophon.com:58088/snapshot/zz-platform-config:${mriData.v}`, workRoot)
-  }),
- 
-])
+
+const remoteImage = `t1.zjsophon.com:58088/snapshot/zz-platform-config:${mriData.v}`
+
+async function main(): Promise<void> {
+  await run(`docker build -t zz-platform-config:${mriData.v} .`, workRoot)
+  await run(`docker tag zz-platform-config:${mriData.v} ${remoteImage}`, workRoot)
+  await run(`docker push ${remoteImage}`, workRoot)
+}
+
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
