@@ -57,7 +57,7 @@ body,
 .layout-docs {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100vh;
 }
 
 .layout-docs-header {
@@ -75,11 +75,14 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  height: 60px;
-  padding: 0 1.5rem;
+  /* 顶栏高度用 padding 撑出来（0.75 * 2 + 内容），和官方一致，
+     不写死 height，避免和 DocsPage 里 sticky top 的假设计算对不上 */
+  padding: 0.75rem 1.5rem;
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
+  position: relative;
+  overflow-x: clip;
 }
 
 .layout-docs-brand-group {
@@ -121,8 +124,25 @@ body,
 
 .layout-docs-main {
   flex: 1;
-  min-height: 0;
-  /* 三栏由 DocsPage 自己滚动，外层不接管，避免双滚动条 */
-  overflow: hidden;
+  /* 官方 vike/pages/+Layout.vue 的 .layout-main 就是这么写的：
+     padding 给三栏留边距，max-width 让内容不铺满超宽屏。
+     之前既没 padding 也没上限，侧栏和正文直接贴边，左边距是 0。 */
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* DocsPage 的 sidebar / outline 用 var(--vvc-toc-sticky-top, 80px) 做 sticky 定位，
+   这里把顶栏实际高度同步进去，避免侧栏顶部和顶栏错开 */
+:root {
+  --vvc-header-height: 57px;
+}
+
+@media (max-width: 768px) {
+  .layout-docs-main {
+    padding: 1rem;
+    padding-top: 0;
+  }
 }
 </style>

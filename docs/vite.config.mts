@@ -48,6 +48,11 @@ export default defineConfig(async ({ mode }) => {
     base,
     resolve: {
       alias,
+      // pnpm 下 vike 会因为 peer 组合不同落下多个物理副本，
+      // 客户端包里就出现两份 assert 模块，运行时刷
+      // "[Vike][Warning] Client runtime loaded twice"。
+      // 强制所有 import 解析到 root 那一份。
+      dedupe: ['vike', 'vike-vue', 'vike-vue-content'],
     },
     server: {
       port: 9995,
