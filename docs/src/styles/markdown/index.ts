@@ -18,4 +18,7 @@ import './vp-doc.scoped.css'
 // import 'vitepress/dist/client/theme-default/styles/components/vp-sponsor.css'
 
 import './reset.css'
+// DocsPage 把 page-meta / 正文 / Surround 平铺在同一个 article 里，
+// vp-doc 的后代选择器会误伤前后两块，这里做复位
+import './prose-compat.css'
 import './shiki.css'
