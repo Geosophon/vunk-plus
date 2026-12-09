@@ -1,0 +1,90 @@
+
+html,
+body,
+#app,
+#page-view {
+  height: 100%;
+  margin: 0;
+}
+.layout-docs {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.layout-docs-header {
+  flex: none;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: color-mix(in srgb, var(--color-bg, #fff) 75%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+.layout-docs-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  /* 顶栏高度用 padding 撑出来（0.75 * 2 + 内容），和官方一致，
+     不写死 height，避免和 DocsPage 里 sticky top 的假设计算对不上 */
+  padding: 0.75rem 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  overflow-x: clip;
+}
+.layout-docs-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 0;
+  flex: 1;
+}
+.layout-docs-brand {
+  flex: none;
+  font-weight: 600;
+  color: var(--color-primary, #3b82f6);
+  text-decoration: none;
+}
+.layout-docs-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.layout-docs-github {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: var(--radius, 0.5rem);
+  color: var(--color-text-muted, #6b7280);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.layout-docs-github:hover {
+  color: var(--color-text, #111);
+  background-color: var(--color-surface-elevated, #f3f4f6);
+}
+.layout-docs-main {
+  flex: 1;
+  /* 官方 vike/pages/+Layout.vue 的 .layout-main 就是这么写的：
+     padding 给三栏留边距，max-width 让内容不铺满超宽屏。
+     之前既没 padding 也没上限，侧栏和正文直接贴边，左边距是 0。 */
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* DocsPage 的 sidebar / outline 用 var(--vvc-toc-sticky-top, 80px) 做 sticky 定位，
+   这里把顶栏实际高度同步进去，避免侧栏顶部和顶栏错开 */
+:root {
+  --vvc-header-height: 57px;
+}
+@media (max-width: 768px) {
+.layout-docs-main {
+    padding: 1rem;
+    padding-top: 0;
+}
+}
