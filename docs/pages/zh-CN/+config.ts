@@ -1,12 +1,10 @@
 import type { Config } from 'vike/types'
-import vikeVue from 'vike-vue/config'
-import vikeVueContent from 'vike-vue-content/config'
 import { defineDocsPageConfig } from 'vike-vue-content/docs'
 import Layout from '#s/layouts/docs/index.vue'
 
+// extends / headerNav 都在根 pages/+config.ts，这里只管 docs 页自己的东西
 export default {
   Layout,
-  extends: [vikeVue, vikeVueContent],
   ...defineDocsPageConfig({
     collection: 'zh-CN',
     contentDir: 'content',
