@@ -73,18 +73,11 @@ jobs:
         continue-on-error: true
         run: pnpm exec vitest run
 
+      # scripts/check-version.ts 比较 entry 版本与 registry latest：
+      # 低于 latest 直接失败（漏 bump），等于则跳过，高于才继续发布。
       - name: Read entry version
         id: version
-        run: |
-          VERSION=$(node -p "require('./packages/entry/package.json').version")
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-          if npm view "@vunk/plus@$VERSION" version >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::@vunk/plus@$VERSION 已在 npm 上，本次跳过发布"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::准备发布 @vunk/plus@$VERSION"
-          fi
+        run: pnpm exec tsx scripts/check-version.ts
 
       - name: Build
         if: steps.version.outputs.exists == 'false'
