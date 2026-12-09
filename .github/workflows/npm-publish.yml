@@ -1,42 +1,116 @@
-name: npm-publish
+name: Publish npm
 
 on:
   push:
-    tags:
-      - 'v*'
-      
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 只构建校验、不真正发布
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
-    - uses: actions/checkout@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    - name: Install dependencies
-      run: | 
-        npm install -g pnpm
-        pnpm install
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
 
-    - name: Set Swap Space
-      uses: pierotofy/set-swap-space@master
-      with:
-        swap-size-gb: 10
+      # 不要加 registry-url：它会往 runner 的 .npmrc 写
+      # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}，没有 token 时
+      # npm 会拿这个空占位去认证，直接把 OIDC 换证挡掉。
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
 
-    - name: Build
-      run: npm run build
-      env:
-        NODE_OPTIONS: --max-old-space-size=4096
+      # Trusted Publishing 要求 npm >= 11.5.1
+      - name: Upgrade npm
+        run: npm install --global npm@^11.6.0
 
-    - name: Gen npmrc
-      run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" >> ./dist/.npmrc
+      # 全量构建要产出所有子包的类型声明，runner 上不垫 swap 容易被 OOM 静默 kill
+      - name: Add swap
+        run: |
+          sudo fallocate -l 4G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=4096
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
 
-    - name: Publish
-      run: npm run publish
-      env: 
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-    - name: Cleanup
-      run: rm -rf dist
-    
-    # 设置作业的最大运行时间为 30 分钟
-    timeout-minutes: 30
+      - name: Test
+        run: pnpm exec vitest run
+
+      - name: Read entry version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./packages/entry/package.json').version")
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "@vunk/plus@$VERSION" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::@vunk/plus@$VERSION 已在 npm 上，本次跳过发布"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::准备发布 @vunk/plus@$VERSION"
+          fi
+
+      - name: Build
+        if: steps.version.outputs.exists == 'false'
+        run: pnpm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      # scripts/publish.ts 会把 packages/entry/package.json 投到 dist 根、按产物重建
+      # exports，再在 dist 里执行 npm publish。发布凭据来自 GitHub OIDC，仓库侧不存
+      # 任何 npm token；CI 环境下脚本自己补 --provenance。
+      - name: Publish to npm
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          DRY=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            DRY="--dry-run"
+          fi
+          pnpm exec tsx scripts/publish.ts $DRY
+
+      - name: Tag release
+        if: steps.version.outputs.exists == 'false' && inputs.dry_run != true
+        run: |
+          git tag "v${{ steps.version.outputs.value }}"
+          git push origin "v${{ steps.version.outputs.value }}"
+
+      - name: Summary
+        run: |
+          {
+            echo "### @vunk/plus"
+            echo ""
+            echo "- 版本：\`${{ steps.version.outputs.value }}\`"
+            if [ "${{ steps.version.outputs.exists }}" = "true" ]; then
+              echo "- 结果：已存在于 npm，本次跳过"
+            elif [ "${{ inputs.dry_run }}" = "true" ]; then
+              echo "- 结果：dry-run，只构建未发布"
+            else
+              echo "- 结果：已发布（OIDC 信任发布）→ https://www.npmjs.com/package/@vunk/plus/v/${{ steps.version.outputs.value }}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
