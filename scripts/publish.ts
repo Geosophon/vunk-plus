@@ -24,10 +24,16 @@ interface DistPackageJson {
 async function main(): Promise<void> {
   const isDryRun = process.argv.slice(2).includes('--dry-run')
 
+  // --provenance 要拿 CI 的 OIDC 身份签名，本地跑会直接失败，所以只在 Actions 里加
+  const provenance
+    = process.env.GITHUB_ACTIONS && !isDryRun
+      ? ' --provenance'
+      : ''
+
   await destPkg()
 
   await run(
-    `npm publish --registry https://registry.npmjs.org --access public${isDryRun ? ' --dry-run' : ''}`,
+    `npm publish --registry https://registry.npmjs.org --access public${provenance}${isDryRun ? ' --dry-run' : ''}`,
     distDir,
   )
 }
