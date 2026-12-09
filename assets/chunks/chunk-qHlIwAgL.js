@@ -1,1 +1,0 @@
-import{d as t,o as n,c as o,e as s}from"./chunk-DGgkaBF_.js";const c={class:"my-custom-template"},a=["innerHTML"],i=t({__name:"MyCustomTemplate",props:{content:{type:String,default:"自定义渲染内容"}},setup(e){return(r,m)=>(n(),o("div",c,[s("div",{innerHTML:e.content},null,8,a)]))}});export{i as _};

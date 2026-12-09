@@ -1,0 +1,1 @@
+import{n as e,o as t,r as n,t as r}from"./chunk-DNqhrKCf.js";n();async function i(n,i){t(n,`navigate`),r();let{keepScrollPosition:a,overwriteLastHistoryEntry:o,pageContext:s}=i??{};await e({isClientSideNavigation:!0,isTriggeredByUserAction:!0,scrollTarget:{preserveScroll:a??!1},urlOriginal:n,overwriteLastHistoryEntry:o,pageContextInitClient:s})}export{i as t};

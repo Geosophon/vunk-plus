@@ -1,0 +1,1 @@
+var e=(e=>(e.pending=`pending`,e.play=`play`,e.playing=`playing`,e.pause=`pause`,e.paused=`paused`,e.stop=`stop`,e.stopped=`stopped`,e.failed=`failed`,e))(e||{});export{e as t};

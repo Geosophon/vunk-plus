@@ -1,0 +1,1 @@
+import{C as e,Et as t,H as n,f as r,h as i,x as a}from"./chunk-B1ThM6Rg.js";import{f as o}from"./chunk-ptsh3EV8.js";import{y as s}from"./chunk-y6T7f5jK.js";var c={"sk-flex":`row_center`},l=e({__name:`basic`,setup(e){return(e,l)=>(n(),i(`div`,c,[a(t(s),{icon:t(o),size:`small`},null,8,[`icon`]),l[0]||=r(`span`,null,`Icon`,-1)]))}});export{l as default};

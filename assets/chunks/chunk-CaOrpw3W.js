@@ -1,0 +1,1 @@
+var e=class{constructor(){this.promise=new Promise((e,t)=>{this.resolve=e,this.reject=t})}};function t(e){return new Promise(t=>{setTimeout(t,e)})}export{t as n,e as t};

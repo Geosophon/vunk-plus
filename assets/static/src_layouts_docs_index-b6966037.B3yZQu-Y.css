@@ -1,0 +1,24 @@
+
+html,
+body,
+#app,
+#page-view {
+  height: 100%;
+  margin: 0;
+}
+.layout-docs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.layout-docs-header {
+  flex: none;
+  height: 60px;
+  border-bottom: 1px solid var(--el-border-color, #dcdfe6);
+}
+.layout-docs-main {
+  flex: 1;
+  min-height: 0;
+  /* DocsPage 内部自己滚，外层不接管滚动，避免双滚动条 */
+  overflow: hidden;
+}
