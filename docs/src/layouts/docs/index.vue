@@ -1,18 +1,43 @@
 <script lang="ts" setup>
 import 'vike-vue-content/index.css'
 import { ConfigProvider } from 'vike-vue-content/components/config-provider'
-import Navbar from '#s/layouts/default/navbar.vue'
+import { LayoutNav } from 'vike-vue-content/components/layout-nav'
+import { ThemeToggle } from 'vike-vue-content/components/theme-toggle'
 </script>
 
 <template>
-  <!-- ConfigProvider 提供 docs 主题的 CSS 变量与 i18n，DocsPage 依赖它 -->
+  <!--
+    照官方 vike/pages/+Layout.vue 的结构：只有顶栏 + main slot。
+    左侧导航 / 内容 / TOC 三栏由 DocsPage 自己渲染，这里绝不能再放 aside，
+    否则整组导航会重复。
+  -->
   <ConfigProvider>
     <div class="layout-docs">
       <header class="layout-docs-header">
-        <Navbar />
+        <div class="layout-docs-header-inner">
+          <div class="layout-docs-brand-group">
+            <a href="/vunk-plus/" class="layout-docs-brand">@vunk/plus</a>
+            <LayoutNav />
+          </div>
+          <div class="layout-docs-actions">
+            <ThemeToggle />
+            <a
+              href="https://github.com/Geosophon/vunk-plus"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="layout-docs-github"
+              title="GitHub"
+              aria-label="GitHub"
+            >
+              <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor">
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
       </header>
-      <!-- 三栏（Aside / Content / Toc）由 DocsPage 自带，这里不再加内边距，
-           否则会和它的 grid 叠加出双份留白 -->
       <main class="layout-docs-main">
         <slot />
       </main>
@@ -37,14 +62,67 @@ body,
 
 .layout-docs-header {
   flex: none;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: color-mix(in srgb, var(--color-bg, #fff) 75%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.layout-docs-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
   height: 60px;
-  border-bottom: 1px solid var(--el-border-color, #dcdfe6);
+  padding: 0 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.layout-docs-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.layout-docs-brand {
+  flex: none;
+  font-weight: 600;
+  color: var(--color-primary, #3b82f6);
+  text-decoration: none;
+}
+
+.layout-docs-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.layout-docs-github {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: var(--radius, 0.5rem);
+  color: var(--color-text-muted, #6b7280);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.layout-docs-github:hover {
+  color: var(--color-text, #111);
+  background-color: var(--color-surface-elevated, #f3f4f6);
 }
 
 .layout-docs-main {
   flex: 1;
   min-height: 0;
-  /* DocsPage 内部自己滚，外层不接管滚动，避免双滚动条 */
+  /* 三栏由 DocsPage 自己滚动，外层不接管，避免双滚动条 */
   overflow: hidden;
 }
 </style>
