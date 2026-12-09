@@ -1,11 +1,14 @@
-.vp-doc [class*='language-'] code {
+/* 正文容器的选择器已从 .vp-doc 迁到 vike-vue-content 的 article.vvc-docs-page-content */
+
+article.vvc-docs-page-content [class*='language-'] code {
   box-sizing: border-box;
 }
 
-.vp-doc h2 .header-anchor {
+article.vvc-docs-page-content h2 .header-anchor {
   top: 22px;
 }
 
-.vp-doc .el-table__header, .vp-doc .el-table__body {
+article.vvc-docs-page-content .el-table__header,
+article.vvc-docs-page-content .el-table__body {
   margin: 0;
 }

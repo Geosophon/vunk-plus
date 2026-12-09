@@ -3,6 +3,8 @@ import 'vike-vue-content/index.css'
 import { ConfigProvider } from 'vike-vue-content/components/config-provider'
 import { LayoutNav } from 'vike-vue-content/components/layout-nav'
 import { ThemeToggle } from 'vike-vue-content/components/theme-toggle'
+// 不传 locale 的话整个 docs 界面文案走英文兜底（搜索框会显示 "Search docs..."）
+import { zhCN } from 'vike-vue-content/locale'
 </script>
 
 <template>
@@ -11,7 +13,7 @@ import { ThemeToggle } from 'vike-vue-content/components/theme-toggle'
     左侧导航 / 内容 / TOC 三栏由 DocsPage 自己渲染，这里绝不能再放 aside，
     否则整组导航会重复。
   -->
-  <ConfigProvider>
+  <ConfigProvider :locale="zhCN">
     <div class="layout-docs">
       <header class="layout-docs-header">
         <div class="layout-docs-header-inner">
