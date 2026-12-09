@@ -1,0 +1,17 @@
+// el-row 的 gutter 是这么实现的：每个 el-col 左右各 padding gutter/2，
+// 再由 el-row 自己左右各 margin -gutter/2 把这两份 padding 拉回容器边缘。
+// 问题在于负边距没有任何地方消化 —— 它假设父容器自带等量内边距。父容器
+// 没留白时，这条负边距会直接把整行顶出 gutter/2，产生横向滚动条。
+//
+// 这里只保留左侧那一半负边距，右侧归零：
+// - 左侧溢出不会产生滚动条（浏览器只在 right/bottom 方向给滚动条），
+//   首列内容依然贴左边缘，多行之间也不会出现行与行的错位；
+// - 右侧不留负边距，所以宽度永远收在容器内，任何宽度都不溢出。
+// - 代价是最右列内容距容器右边多出 gutter/2。相比「靠父级 padding 兜住」
+//   或者「只清首末列 padding」（后者在换行时会导致行间错位），这是唯一
+//   既不溢出、也不改变列宽和换行行为的做法。
+.vk-row.el-row {
+  // el-row 的负边距是内联 style，class 规则必须 !important 才能覆盖
+  margin-left: calc(var(--vk-row-gutter, 0px) * -0.5) !important;
+  margin-right: 0 !important;
+}
