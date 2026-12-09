@@ -48,7 +48,7 @@ BubbleList 默认提供 [VkMarkdwon](https://eralchen.github.io/vunk-markdown/zh
 
 但您可以创建自定义模板以实现特殊的渲染需求。
 
-:::demo{preview="bubble-list/template-type/index.vue"}
+:::demo{preview="bubble-list/template-type/index.vue", :source='["bubble-list/template-type/index.vue", "bubble-list/template-type/types.ts", "bubble-list/template-type/MyCustomRendererTemplate.vue"]'}
 
 :::details 旧版 Typewriter 模板
 

@@ -93,11 +93,18 @@ async function sourceBlock(absPath, relForTitle) {
   return [`\`\`\`${lang}`, `// ${title}`, code.replace(/\n+$/, ''), '```'].join('\n')
 }
 
+/** 把 demo 相对路径补全成 demos 目录里真实存在的键（含扩展名） */
+function demoKey(rel) {
+  const abs = resolveSource(path.join(examplesDir, rel))
+  if (!abs) return null
+  return path.relative(examplesDir, abs).replace(/\\/g, '/')
+}
+
 function convertDemo(source) {
   const lines = source.split(/\r?\n/)
   const out = []
   const demos = []
-  const warns = []
+  const warnList = []
   for (let i = 0; i < lines.length; i++) {
     if (/^:::demo\s*$/.test(lines[i])) {
       const body = []
@@ -105,23 +112,45 @@ function convertDemo(source) {
       while (j < lines.length && !/^:::\s*$/.test(lines[j])) { body.push(lines[j]); j++ }
       const entries = body.map(l => l.trim()).filter(Boolean)
       if (!entries.length) { out.push(lines[i]); continue }
+
+      let preview = null
+      const subs = []
+      let inInject = false
       for (const entry of entries) {
-        // `>>>var` / `>>>` / `[a, b]` 是旧站往 demo 里注入多个文件内容的语法，
-        // 新站 :::demo 只有 preview / source，没有等价能力
-        if (entry.startsWith('>') || entry.startsWith('[')) {
-          warns.push(entry)
+        // `>>>var` ... `[a, b]` ... `>>>` 是旧站给 demo 附加「额外源码标签页」，
+        // 不是注入到组件变量里，demo 本身照常跑，丢的只是那几个源码 tab
+        if (entry.startsWith('>>>')) { inInject = !inInject; continue }
+        if (inInject) {
+          const m = entry.match(/\[(.*?)\]/)
+          if (m) m[1].split(',').forEach(x => { const t = x.trim(); if (t) subs.push(t) })
           continue
         }
-        const preview = entry.endsWith('.vue') ? entry : `${entry}.vue`
-        out.push(`:::demo{preview="${preview}"}`)
-        demos.push(preview)
+        if (!preview) preview = entry
       }
+      if (!preview) { out.push(lines[i]); continue }
+
+      const pk = demoKey(preview)
+      if (!pk) { warnList.push(`demo 文件缺失: ${preview}`); out.push(`> demo 文件缺失：\`${preview}\``); i = j; continue }
+
+      // vike-vue-content 支持多源码：`:source='[...]'`（冒号是 MDC 的 JS 表达式绑定）
+      const subKeys = subs.map(demoKey).filter(Boolean)
+      const missing = subs.filter(s => !demoKey(s))
+      if (missing.length) warnList.push(`附加源码缺失: ${missing.join(', ')}`)
+      const sourceList = [pk, ...subKeys.filter(k => k !== pk)]
+
+      if (sourceList.length > 1) {
+        const arr = sourceList.map(s => `"${s}"`).join(', ')
+        out.push(`:::demo{preview="${pk}", :source='[${arr}]'}`)
+      } else {
+        out.push(`:::demo{preview="${pk}"}`)
+      }
+      demos.push(pk)
       i = j
       continue
     }
     out.push(lines[i])
   }
-  return { text: out.join('\n'), demos, warns }
+  return { text: out.join('\n'), demos, warnList }
 }
 
 /** 把 :::props / :::source 就地展开成静态内容 */
@@ -220,9 +249,7 @@ for (const file of files) {
 
   const demo = convertDemo(text)
   text = demo.text
-  if (demo.warns.length) {
-    allWarnings.push(`${label}: demo 里的 >>> 注入被丢弃（${demo.warns.join(' / ')}），该 demo 可能不完整`)
-  }
+  if (demo.warnList.length) allWarnings.push(`${label}: ${demo.warnList.join(' / ')}`)
   const demoDirs = [...new Set(demo.demos.map(p => p.split('/')[0]))]
   for (const d of demoDirs) await copyDemo(d)
 

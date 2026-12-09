@@ -11,12 +11,12 @@ lang: zh-CN
 
 ## Basic
 
-:::demo{preview="monaco-editor/basic/index.vue"}
+:::demo{preview="monaco-editor/basic/index.vue", :source='["monaco-editor/basic/index.vue", "monaco-editor/basic/MonacoEnvironment.vue"]'}
 
 
 ## Auto Height
 
-:::demo{preview="monaco-editor/auto-height/index.vue"}
+:::demo{preview="monaco-editor/auto-height/index.vue", :source='["monaco-editor/auto-height/index.vue", "monaco-editor/basic/MonacoEnvironment.vue"]'}
 
 
 ## MonacoEnvironment

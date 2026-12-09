@@ -10,4 +10,4 @@
 
 ## Basic
 
-:::demo{preview="agent-chat-provider/basic/index.vue"}
+:::demo{preview="agent-chat-provider/basic/index.vue", :source='["agent-chat-provider/basic/index.vue", "agent-chat-provider/basic/api.ts", "agent-chat-provider/basic/view.vue"]'}
