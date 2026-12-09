@@ -1,1 +1,0 @@
-import{n as e}from"./chunk-9C0vUP4u.js";import{C as t,H as n,f as r,h as i}from"./chunk-B1ThM6Rg.js";var a={class:`my-custom-template`},o=[`innerHTML`],s=t({__name:`MyCustomTemplate`,props:{content:{type:String,default:`自定义渲染内容`}},setup(e){return(t,s)=>(n(),i(`div`,a,[r(`div`,{innerHTML:e.content},null,8,o)]))}}),c=e({default:()=>l}),l=s;export{c as n,l as t};
