@@ -1,1 +1,0 @@
-import{t as e,v as t,w as n,y as r}from"./chunk-Bly-auyc.js";r();async function i(r,i){n(r,`navigate`),e();let{keepScrollPosition:a,overwriteLastHistoryEntry:o,pageContext:s}=i??{};await t({isClientSideNavigation:!0,isTriggeredByUserAction:!0,scrollTarget:{preserveScroll:a??!1},urlOriginal:r,overwriteLastHistoryEntry:o,pageContextInitClient:s})}export{i as t};
