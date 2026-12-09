@@ -48,13 +48,19 @@ jobs:
       - name: Upgrade npm
         run: npm install --global npm@^11.6.0
 
-      # 全量构建要产出所有子包的类型声明，runner 上不垫 swap 容易被 OOM 静默 kill
-      - name: Add swap
+      # ubuntu-latest 自带 swap，再往 /swapfile 写会直接 "Text file busy" 把 job 打死；
+      # 只有确实没有 swap 时才补一块，全量构建出类型声明比较吃内存。
+      - name: Ensure swap
         run: |
-          sudo fallocate -l 4G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=4096
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          if swapon --show | grep -q .; then
+            echo "runner 已有 swap，跳过"
+            free -h
+            exit 0
+          fi
+          sudo fallocate -l 4G /extra-swapfile || sudo dd if=/dev/zero of=/extra-swapfile bs=1M count=4096
+          sudo chmod 600 /extra-swapfile
+          sudo mkswap /extra-swapfile
+          sudo swapon /extra-swapfile
           free -h
 
       - name: Install dependencies
