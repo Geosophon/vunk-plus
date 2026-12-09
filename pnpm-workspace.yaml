@@ -11,3 +11,6 @@ allowBuilds:
   esbuild: true
   protobufjs: true
   vue-demi: true
+minimumReleaseAgeExclude:
+  - vike-vue-content@0.6.9
+  - vite@8.4.2

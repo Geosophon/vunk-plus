@@ -7,16 +7,20 @@
     "preview": "vite build && vite preview"
   },
   "dependencies": {
+    "@comark/vue": "^0.4.0",
     "@file-viewer/preset-office": "^3.1.1",
     "@file-viewer/renderer-pdf": "^3.1.1",
     "@file-viewer/vue3": "^3.1.1",
     "@shikijs/core": "^3.2.2",
     "@shikijs/transformers": "^3.2.2",
     "@vunk/gsap": "0.0.0-alpha.3",
+    "comark": "^0.4.0",
     "deepdash-es": "^5.3.9",
     "gsap": "^3.12.5",
     "prism-theme-vars": "^0.2.4",
     "shiki": "^3.2.2",
+    "vike": "0.4.271",
+    "vike-vue-content": "^0.6.9",
     "xgplayer-flv": "^3.0.23"
   },
   "devDependencies": {
@@ -27,6 +31,7 @@
     "markdown-it-container": "^4.0.0",
     "unplugin-icons": "^0.18.1",
     "unplugin-vue-components": "^0.26.0",
+    "vite": "8.4.2",
     "vite-plugin-inspect": "^0.8.3",
     "vite-plugin-mkcert": "^1.17.8",
     "vitepress": "^1.1.4"
