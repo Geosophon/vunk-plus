@@ -11,8 +11,6 @@ import IconsResolver from 'unplugin-icons/resolver'
 import Components from 'unplugin-vue-components/vite'
 // import vueDevTools from 'vite-plugin-vue-devtools'
 import { workRoot } from '@lib-env/path'
-import { fixPath } from '@lib-env/build-utils'
-import { createMarkdownPlugin } from '@vunk/shared/vite/markdown'
 import unocss from 'unocss/vite'
 
 const alias: AliasOptions = [
@@ -27,10 +25,6 @@ const alias: AliasOptions = [
   {
     find: '#p',
     replacement: path.resolve(appRoot, './pages'),
-  },
-  {
-    find: '#e',
-    replacement: path.resolve(appRoot, './examples'),
   },
   {
     find: '#',
@@ -102,28 +96,15 @@ export default defineConfig(async ({ mode }) => {
         //（其依赖 TypeScript compiler API，TS7 下无法解析泛型类型）
         betterDefine: false,
         plugins: {
+          // 只剩 .vue 需要走 vue 插件；.md 交给 vike-vue-content 的 comark
           vue: vue({
-            include: [/\.vue$/, /\.md$/],
+            include: [/\.vue$/],
           }),
           vueJsx: vueJsx({}),
         },
       }),
 
       unocss(),
-
-      await createMarkdownPlugin({
-        base,
-        demoContainerPluginSettings: {
-          root: path.resolve(appRoot, './examples'),
-          codeSourceTransform: fixPath,
-        },
-        sourceContainerPluginSettings: {
-          root: path.resolve(workRoot, 'packages'),
-        },
-        propsContainerPluginSettings: {
-          root: path.resolve(workRoot, 'packages/components'),
-        },
-      }),
 
       Components({
         resolvers: [

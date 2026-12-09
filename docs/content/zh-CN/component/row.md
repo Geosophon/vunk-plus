@@ -1,6 +1,6 @@
 ---
 title: Row
-description: VkRow —— ElRow 的超集，去掉 gutter 负边距导致的容器溢出
+lang: zh-CN
 ---
 
 # Row 行
@@ -18,7 +18,6 @@ description: VkRow —— ElRow 的超集，去掉 gutter 负边距导致的容�
 ## 基础用法
 
 :::demo{preview="row/basic.vue"}
-:::
 
 ## API
 
