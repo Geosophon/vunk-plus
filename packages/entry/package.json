@@ -4,6 +4,10 @@
   "description": "",
   "author": "",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Geosophon/vunk-plus.git"
+  },
   "keywords": [],
   "main": "index.ts",
   "scripts": {
