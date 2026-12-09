@@ -1,1 +1,0 @@
-import{$t as e,C as t,Et as n,H as r,_t as i,f as a,h as o,i as s,x as c}from"./chunk-B1ThM6Rg.js";import{n as l}from"./chunk-CXngAoEV.js";var u={"h-400px":``},d=t({__name:`basic`,setup(t){let d=i(``);function f(e){d.value=e}return(t,i)=>(r(),o(s,null,[a(`div`,u,e(d.value),1),c(n(l),{onSubmitText:f})],64))}});export{d as default};
