@@ -73,12 +73,19 @@ export default defineConfig(async ({ mode }) => {
         '@arcgis/core/**',
         '@vunk/skzz/**',
         'esri/**',
+        // '@vunk/gsap/**' 只能匹配子路径，包本身仍被 external，
+        // 于是 prerender 阶段由 Node 直接 import 它，撞上 esm 里的目录导入
+        '@vunk/gsap',
         '@vunk/gsap/**',
       ],
 
     },
     build: {
       target: ['esnext'],
+      // unocss 某条规则会产出 `gap:var(--vk-tables-v1-gap,)` 这种缺 fallback 的
+      // 非法 CSS，lightningcss 和 esbuild 都会在 minify 阶段直接报错中断，
+      // 先关掉 CSS 压缩绕开；待定位并修掉那条规则后再打开
+      cssMinify: false,
     },
 
     plugins: [
