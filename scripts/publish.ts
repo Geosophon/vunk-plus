@@ -1,10 +1,10 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { distDir, entryPackage } from '@lib-env/path'
 
 import { readdirAsFlattenedTree, readJsonSync, writeJsonSync } from '@vunk/shared/node/fs'
-import { run } from '@vunk/shared/node/process'
 import { replaceRight } from '@vunk/shared/string'
 
 interface DistPackageJson {
@@ -25,17 +25,37 @@ async function main(): Promise<void> {
   const isDryRun = process.argv.slice(2).includes('--dry-run')
 
   // --provenance 要拿 CI 的 OIDC 身份签名，本地跑会直接失败，所以只在 Actions 里加
-  const provenance
-    = process.env.GITHUB_ACTIONS && !isDryRun
-      ? ' --provenance'
-      : ''
+  const provenance = Boolean(process.env.GITHUB_ACTIONS) && !isDryRun
 
   await destPkg()
 
-  await run(
-    `npm publish --registry https://registry.npmjs.org --access public${provenance}${isDryRun ? ' --dry-run' : ''}`,
-    distDir,
-  )
+  const args = [
+    'publish',
+    '--registry',
+    'https://registry.npmjs.org',
+    '--access',
+    'public',
+  ]
+
+  if (provenance)
+    args.push('--provenance')
+
+  if (isDryRun)
+    args.push('--dry-run')
+
+  // 用 spawnSync 自己收退出码：npm publish 会因为版本低于 registry 上的 latest
+  // 而拒绝（比如仓库版本号落后于已发布版本），这种情况下绝不能让流水线报成功。
+  const result = spawnSync('npm', args, {
+    cwd: distDir,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  })
+
+  if (result.error)
+    throw result.error
+
+  if (result.status !== 0)
+    throw new Error(`npm publish 失败，退出码 ${result.status}`)
 }
 
 async function destPkg(): Promise<void> {
