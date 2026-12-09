@@ -1,4 +1,0 @@
-import{C as e,Et as t,H as n,K as r,_t as i,b as a,f as o,ot as s,p as c,x as l}from"./chunk-B1ThM6Rg.js";import{t as u}from"./chunk-CpdyLZoW.js";import{t as d}from"./chunk-Bm95wHk9.js";var f={"h-300px":``},p={"h-300px":``},m=e({__name:`index`,setup(e){let m=i(`{
-  key: 'value',
-  key2: 'value2'
-}`),h=i(!1);return(e,i)=>{let g=r(`ElButton`),_=r(`ElDialog`);return n(),c(d,null,{default:s(()=>[l(g,{onClick:i[0]||=e=>h.value=!0},{default:s(()=>[...i[4]||=[a(` 打开 `,-1)]]),_:1}),o(`div`,f,[l(t(u),{modelValue:m.value,"onUpdate:modelValue":i[1]||=e=>m.value=e,"default-options":{language:`json`},"read-only":!0},null,8,[`modelValue`])]),l(_,{modelValue:h.value,"onUpdate:modelValue":i[3]||=e=>h.value=e},{default:s(()=>[o(`div`,p,[l(t(u),{modelValue:m.value,"onUpdate:modelValue":i[2]||=e=>m.value=e,"default-options":{language:`json`}},null,8,[`modelValue`])])]),_:1},8,[`modelValue`])]),_:1})}}});export{m as default};
