@@ -19,6 +19,9 @@ const props = defineProps(dProps)
 const emit = defineEmits(emits)
 const slots = defineSlots()
 const hasAttachments = computed(() => props.modules.includes('Attachments'))
+const showAttachmentsInPrefix = computed(
+  () => hasAttachments.value && props.attachmentsButtonPlacement === 'prefix',
+)
 
 const loading = useModelComputed({
   key: 'loading',
@@ -62,10 +65,12 @@ function createAttachmentsButtonDefault () {
 }
 
 function createAttachmentsButton () {
+  // none: 按钮完全交给宿主，组件只保留上传面板与 fileList
+  if (!hasAttachments.value || props.attachmentsButtonPlacement === 'none') {
+    return null
+  }
   const fn = props.createAttachmentsButton || createAttachmentsButtonDefault
-  return hasAttachments.value
-    ? fn()
-    : null
+  return fn()
 }
 
 const actionsRender: AnyFunc = (_, info) => {
@@ -175,7 +180,7 @@ function handleChange (e: UploadChangeParam<UploadFile>) {
     </template>
 
     <template #prefix>
-      <component :is="createAttachmentsButton()" v-if="!$slots.prefix" />
+      <component :is="createAttachmentsButton()" v-if="showAttachmentsInPrefix && !$slots.prefix" />
       <slot name="prefix"></slot>
     </template>
 
