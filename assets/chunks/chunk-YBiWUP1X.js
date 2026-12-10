@@ -1,0 +1,1 @@
+import{C as e,Et as t,H as n,p as r}from"./chunk-B1ThM6Rg.js";import{t as i}from"./chunk-BQQZ9zhO.js";var a=e({__name:`basic`,setup(e){return(e,a)=>(n(),r(t(i)))}});export{a as default};

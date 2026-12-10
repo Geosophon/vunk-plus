@@ -1,0 +1,8 @@
+import{$t as e,C as t,Et as n,F as r,H as i,K as a,_t as o,b as s,f as c,h as l,i as u,ot as d,x as f,z as p}from"./chunk-B1ThM6Rg.js";import{n as m,r as h,t as g}from"./chunk-nuXq32A3.js";import{t as _}from"./chunk-COwNUCDh.js";var v=null;async function y(e){return v||=g({access_token:`21c0f2a5067fb1cb`}).then(e=>{localStorage.setItem(`accessToken`,e),sessionStorage.setItem(`accessToken`,e)}),await v,m({application_id:`2c0946f4-02f0-11f0-b881-0242ac170002`,text:e}).then(e=>e)}var b=`**回答错误！**  
+正确答案是：**C) 硬盘**
+
+**解析：**  
+微型计算机的**主机**部分主要包括CPU、内存和主板（含芯片组等核心电路），而硬盘属于外部存储设备，通常归类为外设或辅助存储，不属于主机内部核心组成部分。
+
+---  
+（等待用户继续输入“开始答题”或“结束答题”）`,x=t({__name:`index`,setup(t){let m=o(_.play),g=o(!0),v=o(``),x;return p(()=>{let e=0;x=setInterval(()=>{e>=b.length?(g.value=!1,x&&clearInterval(x)):(v.value+=b.slice(e,e+4),e+=4)},100)}),r(()=>{x&&clearInterval(x)}),(t,r)=>{let o=a(`ElButton`);return i(),l(u,null,[s(e(m.value)+` `,1),c(`span`,null,`keepRead: `+e(g.value),1),f(o,{onClick:r[0]||=e=>m.value=n(_).stop},{default:d(()=>[...r[4]||=[s(` 停止 `,-1)]]),_:1}),f(o,{onClick:r[1]||=e=>m.value=n(_).pause},{default:d(()=>[...r[5]||=[s(` 暂停 `,-1)]]),_:1}),f(o,{onClick:r[2]||=e=>m.value=n(_).play},{default:d(()=>[...r[6]||=[s(` 播放 `,-1)]]),_:1}),f(n(h),{status:m.value,"onUpdate:status":r[3]||=e=>m.value=e,source:v.value,"keep-read":g.value,"text-to-speech":n(y)},{default:d(({paragraphs:e})=>[f(o,{onClick:t=>console.log(`点击了段落：`,e)},{default:d(()=>[...r[7]||=[s(` paragraph `,-1)]]),_:1},8,[`onClick`])]),_:1},8,[`status`,`source`,`keep-read`,`text-to-speech`])],64)}}});export{x as default};
