@@ -1,0 +1,1 @@
+import{$t as e,C as t,H as n,h as r}from"./chunk-B1ThM6Rg.js";import{t as i}from"./chunk-BDNMzG2s.js";var a=t({props:{to:{type:String,default:``}}}),o=[`href`];function s(t,i,a,s,c,l){return n(),r(`a`,{class:`menu-link`,href:t.to},e(t.to),9,o)}var c=i(a,[[`render`,s]]);export{c as default};

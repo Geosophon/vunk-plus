@@ -1,0 +1,1 @@
+import{C as e,D as t}from"./chunk-B1ThM6Rg.js";var n=e({name:`VkWrapper`,inheritAttrs:!1,props:{is:{required:!0},show:{type:Boolean,defualt:!0}},emits:{},setup(e,{attrs:n,slots:r}){return()=>{let i=e.is;return e.show?t(i,n,r):r.default?.()}}});n.install=e=>{e.component(n.name,n)};export{n as t};

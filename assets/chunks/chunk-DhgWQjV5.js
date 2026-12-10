@@ -1,0 +1,1 @@
+import{t as e}from"./chunk-CbXD8RNi.js";import{t}from"./chunk-BDUBu_sA.js";import{Et as n,d as r,k as i}from"./chunk-B1ThM6Rg.js";var a=t({type:String,values:e,required:!1}),o=Symbol(`size`),s=()=>{let e=i(o,{});return r(()=>n(e.size)||``)};export{s as n,a as r,o as t};

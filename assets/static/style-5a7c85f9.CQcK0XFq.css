@@ -1,0 +1,70 @@
+
+.vk-recorder-container {
+  position: relative;
+}
+.vk-recorder-button {
+  position: relative;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.vk-recording-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.action-buttons {
+  pointer-events: auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 40px;
+  margin-bottom: 24%;
+}
+.cancel-btn, .text-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+}
+.btn-icon {
+  width: 60px; /* 增大按钮尺寸 */
+  height: 60px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.cancel-btn.active .btn-icon {
+  background: var(--el-color-danger);
+}
+.text-btn.active .btn-icon {
+  background: var(--el-color-primary);
+}
+.btn-text {
+  font-size: 14px;
+}
+.recording-tip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 100px; /* 向上移动一些 */
+  color: white;
+}
+.wave-container {
+  width: 160px; /* 增大波形显示区域 */
+  height: 100px;
+  margin-bottom: 20px;
+}
+.tip-text {
+  font-size: 14px;
+}
