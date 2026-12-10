@@ -12,6 +12,7 @@ import Components from 'unplugin-vue-components/vite'
 // import vueDevTools from 'vite-plugin-vue-devtools'
 import { workRoot } from '@lib-env/path'
 import unocss from 'unocss/vite'
+import { docsDemosPlugin } from './vite-plugins/demos'
 
 const alias: AliasOptions = [
   {
@@ -89,6 +90,10 @@ export default defineConfig(async ({ mode }) => {
 
     plugins: [
       // vueDevTools(),
+
+      // 必须排在 vike() 之前：enforce:'pre' 且抢先 resolve 掉 virtual:vvc-demos，
+      // 否则上游插件在 client 环境可能生成空 demos，导致 demo 空白 + hydration mismatch
+      docsDemosPlugin('demos', path.resolve(appRoot, 'demos')),
 
       vike(),
 
