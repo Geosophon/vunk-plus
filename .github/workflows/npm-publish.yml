@@ -73,8 +73,12 @@ jobs:
         continue-on-error: true
         run: pnpm exec vitest run
 
-      # scripts/check-version.ts 比较 entry 版本与 registry latest：
-      # 低于 latest 直接失败（漏 bump），等于则跳过，高于才继续发布。
+      # scripts/check-version.ts 两道守卫：
+      # 1. entry 版本与 registry latest 比较，低于 latest 直接失败（漏 bump），
+      #    等于则跳过，高于才继续发布；
+      # 2. 版本要发时，再校验上一个 tag 是 HEAD 的祖先。1.17.0 从 feature 线打 tag、
+      #    1.17.1 从 master 打，两条线分叉导致「版本号更高、功能反而更少」，
+      #    版本号比较挡不住，只能看提交图。
       - name: Read entry version
         id: version
         run: pnpm exec tsx scripts/check-version.ts

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 
 import { readJsonSync } from '@vunk/shared/node/fs'
@@ -35,6 +36,56 @@ function writeOutput(key: string, value: string): void {
     fs.appendFileSync(file, line)
 
   console.log(`${key}=${value}`)
+}
+
+/**
+ * 发布前守卫：上一个 tag 必须是当前 HEAD 的祖先。
+ *
+ * 踩过的坑：1.17.0 是从 `feat/sender-attachments-button-placement` 这条线打的 tag，
+ * 合回 master 之前就发了；1.17.1 又从 master 打，两条线分叉，于是 **1.17.1 比 1.17.0
+ * 少一个 feature，版本号却更高**。子集关系靠版本号比较根本挡不住，只能看提交图。
+ *
+ * 只比 tag 还不够：`--is-ancestor` 需要两个 commit 对象都在本地。checkout 是
+ * fetch-depth: 0（带 tags）时一定有，浅克隆或对象缺失（exit 128）只 warn 不拦。
+ */
+function assertTagAncestry(version: string): void {
+  let tags: string[]
+  try {
+    tags = execFileSync('git', ['tag', '--list', 'v*', '--sort=-v:refname'], { encoding: 'utf8' })
+      .split('\n')
+      .map(t => t.trim())
+      .filter(Boolean)
+  }
+  catch {
+    console.warn('::warning::读取 git tag 失败，跳过 tag 祖先校验')
+    return
+  }
+
+  const current = `v${version}`
+  // 取版本号严格小于当前版本的最近一个 tag；等于当前版本的说明是重跑，跳过
+  const prev = tags.find(tag => tag !== current && compareVersion(tag.replace(/^v/, ''), version) < 0)
+
+  if (!prev) {
+    console.log(`::notice::找不到比 ${current} 更早的 tag，跳过 tag 祖先校验`)
+    return
+  }
+
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', prev, 'HEAD'], { stdio: 'pipe' })
+    console.log(`::notice::${prev} 是 HEAD 的祖先，tag 基线正常`)
+  }
+  catch (error) {
+    // exit 1 = 明确不是祖先；其余（128 = 对象缺失）视为环境问题，不拦发布
+    if ((error as { status?: number }).status !== 1) {
+      console.warn(`::warning::无法比对 ${prev} 与 HEAD（对象缺失？），跳过 tag 祖先校验`)
+      return
+    }
+
+    console.error(`::error::上一个 tag ${prev} 不是 HEAD 的祖先，这条发布线和上一个版本分叉了。`)
+    console.error('1.17.x 就踩过这个：版本号更高、功能反而更少，下游升级即回归。')
+    console.error(`先确认 v${version} 要包含 ${prev} 的全部提交，再把发布分支拉回 master 上打 tag。`)
+    process.exit(1)
+  }
 }
 
 async function main(): Promise<void> {
@@ -84,6 +135,7 @@ async function main(): Promise<void> {
   }
 
   writeOutput('exists', 'false')
+  assertTagAncestry(version)
   console.log(`::notice::准备发布 ${name}@${version}，registry latest 为 ${latest}`)
 }
 
