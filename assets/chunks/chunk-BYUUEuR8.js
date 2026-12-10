@@ -1,6 +1,0 @@
-import{C as e,Et as t,H as n,K as r,_t as i,b as a,f as o,ot as s,p as c,x as l}from"./chunk-B1ThM6Rg.js";import{t as u}from"./chunk-BaV4HzCl.js";import{t as d}from"./chunk-Bm95wHk9.js";var f={flex:`~ gap-2`,"mb-3":``},p={class:`auto-height-monaco-editor`},m=`function createMessage(name: string) {
-  return \`Hello, \${name}!\`
-}
-
-console.log(createMessage('Vunk Plus'))`,h=e({__name:`index`,setup(e){let h=i(m),g={language:`typescript`,minimap:{enabled:!1},padding:{top:12,bottom:12},scrollBeyondLastLine:!1,overviewRulerLanes:0,lineNumbersMinChars:3,scrollbar:{vertical:`hidden`,alwaysConsumeMouseWheel:!1},wordWrap:`off`};function _(){let e=h.value.split(`
-`).length+1;h.value+=`\nconsole.log('line ${e}')`}function v(){h.value=m}return(e,i)=>{let m=r(`ElButton`);return n(),c(d,null,{default:s(()=>[o(`div`,f,[l(m,{onClick:_},{default:s(()=>[...i[1]||=[a(` 新增一行 `,-1)]]),_:1}),l(m,{onClick:v},{default:s(()=>[...i[2]||=[a(` 重置 `,-1)]]),_:1})]),o(`div`,p,[l(t(u),{modelValue:h.value,"onUpdate:modelValue":i[0]||=e=>h.value=e,"auto-height":``,"default-options":g,style:{"max-height":`200px`}},null,8,[`modelValue`])])]),_:1})}}});export{h as default};

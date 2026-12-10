@@ -1,0 +1,7 @@
+import{$t as e,C as t,Et as n,H as r,K as i,_t as a,b as o,f as s,h as c,ot as l,x as u}from"./chunk-B1ThM6Rg.js";import{t as d}from"./chunk-CoBDbMx8.js";var f={style:{padding:`20px`}},p={style:{"margin-bottom":`20px`,display:`flex`,gap:`10px`,"flex-wrap":`wrap`}},m=t({__name:`basic`,setup(t){let m=a(`
+- **目标**：设计一个个人参加 HiCool 比赛的主题。
+- **背景**：HiCool 是一场全球创业者峰会暨创业大赛（通常与北京/海淀相关）。它聚焦于科技创新、创业、全球化和未来趋势。
+- **用户画像**：参赛的个人（可能是创始人、核心团队成员或创业者）。
+- **所需输出**：一个主题（口号、概念或叙事框架）。
+`),h=a(`thinking`),g=a(!0),_=a(`200px`);function v(){let e=[`start`,`thinking`,`end`,`error`,`cancel`],t=e.indexOf(h.value);h.value=e[(t+1)%e.length]}function y(){m.value+=`
+- **新增内容**：这是为了测试自动滚动功能而动态添加的一行文本。`}return(t,a)=>{let b=i(`el-button`),x=i(`el-switch`);return r(),c(`div`,f,[s(`div`,p,[u(b,{onClick:v},{default:l(()=>[o(` 切换状态 (当前: `+e(h.value)+`) `,1)]),_:1}),u(b,{onClick:y},{default:l(()=>[...a[1]||=[o(` 追加内容 (测试滚动) `,-1)]]),_:1}),u(x,{modelValue:g.value,"onUpdate:modelValue":a[0]||=e=>g.value=e,"active-text":`显示跳过按钮`},null,8,[`modelValue`])]),u(n(d),{status:h.value,content:m.value,title:`分析用户需求`,"max-height":_.value,"show-skip":g.value},null,8,[`status`,`content`,`max-height`,`show-skip`])])}}});export{m as default};
